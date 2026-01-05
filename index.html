@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Calculator - Secret Message</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette Artxis */
+            --bg-main: #282828;      
+            --card-white: #FFFFFF;    
+            --accent-lime: #E2F853;   
+            --accent-peach: #FFE59A;  
+            --accent-blue: #BFE8EC;   
+            --text-on-dark: #FFFFFF;
+            --text-on-light: #282828;
+            --radius: 24px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-on-dark);
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header-section { width: 100%; max-width: 500px; text-align: center; margin-bottom: 2rem; }
+        h1 { font-size: 2rem; margin-bottom: 0.5rem; font-weight: 800; letter-spacing: -1px; }
+        .subtitle { color: #b0b0b0; font-size: 1rem; margin-bottom: 2rem; }
+
+        .inputs-wrapper { display: flex; gap: 12px; margin-bottom: 1.5rem; justify-content: center; }
+        .input-box {
+            background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px; padding: 1rem; text-align: center; width: 100%;
+            color: white; font-size: 1.1rem; font-weight: 700; font-family: inherit;
+            outline: none; transition: 0.3s;
+        }
+        .input-box:focus { border-color: var(--accent-lime); background: rgba(255, 255, 255, 0.1); }
+
+        .btn-calc {
+            background-color: var(--accent-lime); color: var(--text-on-light);
+            border: none; padding: 1.1rem; width: 100%; border-radius: 16px;
+            font-weight: 800; font-size: 1.2rem; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s; max-width: 500px;
+            box-shadow: 0 8px 20px rgba(226, 248, 83, 0.2);
+        }
+        .btn-calc:active { transform: scale(0.98); }
+
+        .results-container {
+            width: 100%; max-width: 500px; display: flex; flex-direction: column;
+            gap: 1.5rem; margin-top: 1rem; opacity: 0;
+            transform: translateY(20px); transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .results-container.show { opacity: 1; transform: translateY(0); }
+
+        /* General Card Styles */
+        .info-card {
+            background-color: var(--card-white); border-radius: var(--radius);
+            overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            color: var(--text-on-light); padding: 1.5rem; position: relative;
+        }
+        .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid #f0f0f0; }
+        .card-title { color: var(--text-on-light); font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 0.8rem; }
+        .icon-box { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+
+        .big-value { font-size: 1.6rem; font-weight: 900; color: #111; text-align: center; margin-bottom: 1.5rem; letter-spacing: -0.5px; }
+        .stats-grid { display: grid; gap: 0.8rem; }
+        .stat-row { display: flex; justify-content: space-between; font-weight: 600; font-size: 1rem; color: #666; padding: 0.3rem 0; border-bottom: 1px solid #f9f9f9; }
+        .stat-row span { font-family: monospace; font-weight: 700; color: #222; font-size: 1.05rem; }
+
+        /* ============================
+           FLIP CARD STYLES
+           ============================ */
+        .flip-card-container { perspective: 1000px; height: 260px; position: relative; }
+        .flip-card-inner {
+            position: relative; width: 100%; height: 100%; text-align: center;
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d; border-radius: var(--radius);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+        .flip-card-inner.flipped { transform: rotateY(180deg); }
+        .flip-face {
+            position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden;
+            backface-visibility: hidden; background-color: var(--card-white);
+            border-radius: var(--radius); padding: 1.5rem; display: flex;
+            flex-direction: column; justify-content: center;
+        }
+        .flip-front { z-index: 2; }
+        
+        /* تصميم الإعلان الخلفي: الرسالة السرية */
+        .flip-back {
+            transform: rotateY(180deg);
+            background-color: var(--accent-lime); /* الليموني */
+            color: var(--text-on-light);
+            border: 4px solid var(--accent-lime);
+            /* نمط خفيف في الخلفية ليعطي شكل ظرف الرسالة */
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.1) 0px, rgba(255,255,255,0.1) 10px, transparent 10px, transparent 20px);
+        }
+        
+        .ad-icon { font-size: 3.5rem; margin-bottom: 0.5rem; animation: float 3s ease-in-out infinite; }
+        .ad-title { font-size: 1.4rem; font-weight: 900; margin-bottom: 0.5rem; color: #111; letter-spacing: -0.5px; }
+        .ad-text { font-size: 1rem; font-weight: 600; color: #333; margin-bottom: 1.5rem; line-height: 1.4; }
+        
+        .ad-btn {
+            background-color: #111;
+            color: var(--accent-lime);
+            text-decoration: none;
+            padding: 1rem 1.8rem;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+            display: inline-block;
+            border: 2px solid transparent;
+            /* حركة خفيفة للزر لجذب الانتباه */
+            animation: shake 4s infinite;
+        }
+        .ad-btn:hover { transform: scale(1.05); background-color: white; color: black; border-color: black; }
+
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
+        @keyframes shake { 0%, 90% { transform: translateX(0); } 91% { transform: translateX(-2px) rotate(-1deg); } 93% { transform: translateX(2px) rotate(1deg); } 95% { transform: translateX(-2px) rotate(-1deg); } 97% { transform: translateX(2px) rotate(1deg); } 99% { transform: translateX(0); } }
+
+        /* Countdown Styles */
+        .cd-header { text-align: center; margin-bottom: 1rem; }
+        .cd-date-display { font-size: 1.2rem; font-weight: 800; color: #333; margin-bottom: 0.3rem; }
+        .countdown-wrapper { display: flex; justify-content: center; gap: 10px; direction: ltr; }
+        .flip-unit { display: flex; flex-direction: column; align-items: center; }
+        .flip-card-box {
+            background-color: var(--bg-main); width: 60px; height: 70px;
+            border-radius: 14px; display: flex; justify-content: center; align-items: center;
+            font-family: 'Courier New', monospace; font-size: 1.8rem; font-weight: bold;
+            color: var(--accent-lime); box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .flip-label { color: #999; font-size: 0.65rem; font-weight: 700; margin-top: 0.5rem; text-transform: uppercase; }
+
+        .error-msg { color: #ff4d4d; background: rgba(255, 77, 77, 0.1); padding: 12px; border-radius: 12px; font-size: 0.9rem; font-weight: 600; margin-top: 1rem; display: none; }
+        @media (max-width: 380px) { .flip-card-box { width: 45px; height: 55px; font-size: 1.4rem; } .countdown-wrapper { gap: 6px; } .flip-card-container { height: 240px; } }
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <h1>حاسبة العمر</h1>
+        <p class="subtitle">Artxis UI Design</p>
+        
+        <form id="ageForm" onsubmit="event.preventDefault(); startCalculation();">
+            <div class="inputs-wrapper">
+                <input type="number" id="day" class="input-box" placeholder="يوم" min="1" max="31" required>
+                <input type="number" id="month" class="input-box" placeholder="شهر" min="1" max="12" required>
+                <input type="number" id="year" class="input-box" placeholder="سنة" min="1900" max="2025" required>
+            </div>
+            <button type="submit" class="btn-calc">احسب التفاصيل</button>
+            <p class="error-msg" id="error">تأكد من صحة التاريخ المدخل!</p>
+        </form>
+    </div>
+
+    <div class="results-container" id="results">
+        
+        <!-- البطاقة 1: العمر -->
+        <div class="info-card">
+            <div class="card-head">
+                <div class="card-title">
+                    <div class="icon-box" style="background: var(--accent-blue);">👤</div> 
+                    عمرك الحالي
+                </div>
+            </div>
+            <div class="big-value" id="age-full">...</div>
+            <div class="stats-grid">
+                <div class="stat-row">السنوات <span><span id="total-years">0</span></span></div>
+                <div class="stat-row">الأشهر <span><span id="total-months">0</span></span></div>
+                <div class="stat-row">الأيام <span><span id="total-days">0</span></span></div>
+                <div class="stat-row">الساعات <span><span id="total-hours">0</span></span></div>
+                <div class="stat-row">الدقائق <span><span id="total-minutes">0</span></span></div>
+                <div class="stat-row">الثواني <span><span id="total-seconds">0</span></span></div>
+            </div>
+        </div>
+
+        <!-- البطاقة 2: FLIP CARD (العداد + الرسالة السرية) -->
+        <div class="flip-card-container" id="flipCard">
+            <div class="flip-card-inner">
+                
+                <!-- الوجه الأمامي: العداد -->
+                <div class="flip-face flip-front">
+                    <div class="card-head" style="border:none; margin-bottom: 0.5rem; justify-content: center;">
+                        <div class="card-title">
+                            <div class="icon-box" style="background: var(--accent-peach);">🎂</div>
+                            عيد الميلاد القادم
+                        </div>
+                    </div>
+                    <div class="cd-header">
+                        <div class="cd-date-display" id="nb-full-date">...</div>
+                        <div style="color:#888; font-weight:500;" id="nb-day-name">...</div>
+                    </div>
+                    <div class="countdown-wrapper">
+                        <div class="flip-unit"><div class="flip-card-box" id="cd-days">00</div><div class="flip-label">Days</div></div>
+                        <div class="flip-unit"><div class="flip-card-box" id="cd-hours">00</div><div class="flip-label">Hours</div></div>
+                        <div class="flip-unit"><div class="flip-card-box" id="cd-mins">00</div><div class="flip-label">Mins</div></div>
+                        <div class="flip-unit"><div class="flip-card-box" id="cd-secs">00</div><div class="flip-label">Secs</div></div>
+                    </div>
+                </div>
+
+                <!-- الوجه الخلفي: الرسالة السرية (الإعلان) -->
+                <div class="flip-face flip-back">
+                    <div class="ad-icon">📩</div>
+                    <div class="ad-title">رسالة سرية لك!</div>
+                    <div class="ad-text">
+                        شخص مجهول ترك لك رسالة تهنئة خاصة. <br>هل لديك الجرأة لفتحها؟
+                    </div>
+                    <!-- ضع رابط صفحة الـ CPM هنا مكان # -->
+                    <a href="RABIT_L_CPM_HNA" target="_blank" class="ad-btn">
+                        افتح الرسالة الآن 🔓
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- البطاقة 3: معلومات إضافية -->
+        <div class="info-card">
+            <div class="card-head">
+                <div class="card-title">
+                    <div class="icon-box" style="background: #f0f0f0;">✨</div>
+                    معلومات إضافية
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-row">يوم الولادة <span id="birth-day-name">...</span></div>
+                <div class="stat-row">البرج الفلكي <span id="zodiac-sign">...</span></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('year').max = new Date().getFullYear();
+        let timerInterval, countdownInterval, flipInterval;
+        let targetBirthday;
+
+        function startCalculation() {
+            const day = parseInt(document.getElementById('day').value);
+            const month = parseInt(document.getElementById('month').value);
+            const year = parseInt(document.getElementById('year').value);
+            const errorMsg = document.getElementById('error');
+            const container = document.getElementById('results');
+
+            if (timerInterval) clearInterval(timerInterval);
+            if (countdownInterval) clearInterval(countdownInterval);
+            if (flipInterval) clearInterval(flipInterval);
+            
+            const cardInner = document.querySelector('.flip-card-inner');
+            if(cardInner) cardInner.classList.remove('flipped');
+
+            errorMsg.style.display = 'none';
+
+            if (!day || !month || !year) { showError("المرجو ملء جميع الخانات"); return; }
+
+            const birthDate = new Date(year, month - 1, day);
+            birthDate.setHours(0, 0, 0, 0); 
+            const today = new Date();
+
+            if (birthDate.getFullYear() !== year || birthDate.getMonth() + 1 !== month || birthDate.getDate() !== day) { showError("تاريخ غير صحيح!"); return; }
+            if (birthDate > today) { showError("لا يمكن أن تكون ولدت في المستقبل!"); return; }
+
+            targetBirthday = new Date(today.getFullYear(), month - 1, day);
+            if (today > targetBirthday) targetBirthday.setFullYear(today.getFullYear() + 1);
+            targetBirthday.setHours(0, 0, 0, 0);
+
+            container.classList.add('show');
+            
+            updateStats(birthDate);
+            timerInterval = setInterval(() => { updateStats(birthDate); }, 1000);
+
+            updateCountdown();
+            countdownInterval = setInterval(updateCountdown, 1000);
+
+            // تفعيل "القلب" (Flip) بعد 4 ثواني من ظهور النتائج
+            setTimeout(() => {
+                startFlipping();
+            }, 4000);
+        }
+
+        function startFlipping() {
+            const cardInner = document.querySelector('.flip-card-inner');
+            const doFlip = () => {
+                cardInner.classList.toggle('flipped');
+                
+                // إذا انقلبت لتظهر الإعلان، انتظر 6 ثواني ثم ارجع للعداد
+                if (cardInner.classList.contains('flipped')) {
+                    setTimeout(() => { cardInner.classList.remove('flipped'); }, 6000);
+                }
+            };
+            
+            doFlip(); // القلبة الأولى
+            flipInterval = setInterval(doFlip, 15000); // تكرار كل 15 ثانية
+        }
+
+        function updateStats(birthDate) {
+            const now = new Date();
+            const diffMs = now - birthDate;
+            const totalSeconds = Math.floor(diffMs / 1000);
+            const totalMinutes = Math.floor(diffMs / (1000 * 60));
+            const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+            const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const totalYears = Math.floor(totalDays / 365.25);
+            const totalMonths = Math.floor(totalDays / 30.44);
+
+            let years = now.getFullYear() - birthDate.getFullYear();
+            let months = now.getMonth() - birthDate.getMonth();
+            let days = now.getDate() - birthDate.getDate();
+
+            if (days < 0) { months--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+            if (months < 0) { years--; months += 12; }
+
+            document.getElementById('age-full').innerText = `${years} سنة و ${months} شهر و ${days} يوم`;
+            document.getElementById('total-years').innerText = totalYears.toLocaleString();
+            document.getElementById('total-months').innerText = totalMonths.toLocaleString();
+            document.getElementById('total-days').innerText = totalDays.toLocaleString();
+            document.getElementById('total-hours').innerText = totalHours.toLocaleString();
+            document.getElementById('total-minutes').innerText = totalMinutes.toLocaleString();
+            document.getElementById('total-seconds').innerText = totalSeconds.toLocaleString();
+
+            updateStaticInfo(birthDate);
+        }
+
+        function updateStaticInfo(birthDate) {
+            const day = birthDate.getDate();
+            const month = birthDate.getMonth() + 1;
+            
+            const nextDayName = targetBirthday.toLocaleDateString('ar-MA', {weekday: 'long'});
+            const fullNextDate = targetBirthday.toLocaleDateString('en-GB', {day: '2-digit', month: 'long', year: 'numeric'});
+
+            document.getElementById('nb-full-date').innerText = fullNextDate;
+            document.getElementById('nb-day-name').innerText = nextDayName;
+
+            document.getElementById('birth-day-name').innerText = birthDate.toLocaleDateString('ar-MA', {weekday: 'long'});
+            document.getElementById('zodiac-sign').innerText = getZodiac(day, month);
+        }
+
+        function updateCountdown() {
+            if(!targetBirthday) return;
+            const now = new Date();
+            const diff = targetBirthday - now;
+            if (diff <= 0) return;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('cd-days').innerText = days < 10 ? "0" + days : days;
+            document.getElementById('cd-hours').innerText = hours < 10 ? "0" + hours : hours;
+            document.getElementById('cd-mins').innerText = minutes < 10 ? "0" + minutes : minutes;
+            document.getElementById('cd-secs').innerText = seconds < 10 ? "0" + seconds : seconds;
+        }
+
+        function showError(msg) { const el = document.getElementById('error'); el.innerText = msg; el.style.display = 'block'; }
+        function getZodiac(day, month) {
+            if ((month == 1 && day <= 19) || (month == 12 && day >= 22)) return "الجدي ♑";
+            if ((month == 1 && day >= 20) || (month == 2 && day <= 18)) return "الدلو ♒";
+            if ((month == 2 && day >= 19) || (month == 3 && day <= 20)) return "الحوت ♓";
+            if ((month == 3 && day >= 21) || (month == 4 && day <= 19)) return "الحمل ♈";
+            if ((month == 4 && day >= 20) || (month == 5 && day <= 20)) return "الثور ♉";
+            if ((month == 5 && day >= 21) || (month == 6 && day <= 20)) return "الجوزاء ♊";
+            if ((month == 6 && day >= 21) || (month == 7 && day <= 22)) return "السرطان ♋";
+            if ((month == 7 && day >= 23) || (month == 8 && day <= 22)) return "الأسد ♌";
+            if ((month == 8 && day >= 23) || (month == 9 && day <= 22)) return "العذراء ♍";
+            if ((month == 9 && day >= 23) || (month == 10 && day <= 22)) return "الميزان ♎";
+            if ((month == 10 && day >= 23) || (month == 11 && day <= 21)) return "العقرب ♏";
+            if ((month == 11 && day >= 22) || (month == 12 && day <= 21)) return "القوس ♐";
+            return "غير معروف";
+        }
+    </script>
+</body>
+</html>
